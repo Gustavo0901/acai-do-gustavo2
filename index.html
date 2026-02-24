@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Açaí do Gustavo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Poppins,sans-serif;background:#fafafa}
+header{background:linear-gradient(135deg,#3a0057,#7b00b3);color:#fff;padding:30px;text-align:center}
+header h1{margin:0;font-size:28px}
+.container{max-width:800px;margin:30px auto;background:#fff;padding:25px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.1)}
+h2{color:#5a0099;margin-top:25px}
+label{font-weight:600;margin-top:15px;display:block}
+input,select{width:100%;padding:12px;margin-top:6px;border-radius:10px;border:1px solid #ddd;font-size:14px}
+select[multiple]{height:120px}
+.option-card{background:#f4e6ff;padding:10px;border-radius:10px;margin-top:10px;font-size:14px}
+.total-box{margin-top:20px;background:#eee;padding:15px;border-radius:10px;text-align:center;font-weight:700;font-size:18px}
+.pix-box{margin-top:15px;background:#e8fff1;padding:15px;border-radius:12px;font-size:14px}
+button{background:#25D366;color:#fff;border:none;padding:16px;width:100%;margin-top:20px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:.3s}
+button:hover{transform:scale(1.02)}
+footer{text-align:center;margin-top:30px;padding:20px;color:#777;font-size:14px}
+.badge{background:#ff9800;color:#fff;padding:3px 6px;border-radius:6px;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍇 Açaí do Gustavo</h1>
+<p>Peça online de forma rápida e profissional</p>
+</header>
+
+<div class="container">
+
+<label>Seu Nome</label>
+<input type="text" id="nome" placeholder="Digite seu nome">
+
+<label>Endereço</label>
+<input type="text" id="endereco" placeholder="Rua, número, bairro">
+
+<h2>Tamanho</h2>
+<select id="tamanho">
+<option data-preco="12" data-frutas="2" data-comp="3">300ml - R$12</option>
+<option data-preco="18" data-frutas="3" data-comp="5">500ml - R$18</option>
+<option data-preco="24" data-frutas="4" data-comp="7">700ml - R$24</option>
+<option data-preco="32" data-frutas="5" data-comp="10">1 Litro - R$32</option>
+</select>
+<div class="option-card" id="limiteInfo"></div>
+
+<h2>Frutas</h2>
+<select id="frutas" multiple>
+<option>Banana</option>
+<option>Morango</option>
+<option>Kiwi</option>
+<option>Manga</option>
+<option>Uva</option>
+<option>Abacaxi</option>
+<option>Maracujá</option>
+<option>Melão</option>
+</select>
+
+<h2>Complementos</h2>
+<select id="complementos" multiple>
+<option>Granola</option>
+<option>Leite Condensado</option>
+<option>Leite em Pó</option>
+<option>Paçoca</option>
+<option>Amendoim</option>
+<option>Confete</option>
+<option>Calda de Chocolate</option>
+<option>Calda de Morango</option>
+<option data-extra="2">Nutella <span class="badge">+R$2</span></option>
+<option data-extra="2">Ovomaltine <span class="badge">+R$2</span></option>
+<option data-extra="3">Kinder Bueno <span class="badge">+R$3</span></option>
+</select>
+
+<h2>Entrega</h2>
+<select id="tipoEntrega">
+<option value="Entrega">Entrega (+R$5)</option>
+<option value="Retirada">Retirada no Local</option>
+</select>
+
+<h2>Cupom</h2>
+<input type="text" id="cupom" placeholder="Use ACAI10 para 10% OFF">
+
+<div class="total-box" id="totalBox">Total: R$0.00</div>
+
+<div class="pix-box">
+<strong>Pagamento via Pix:</strong><br>
+Chave Pix: 5511920919941<br>
+Envie o comprovante no WhatsApp após finalizar.
+</div>
+
+<button onclick="finalizarPedido()">Finalizar Pedido no WhatsApp</button>
+
+</div>
+
+<footer>
+📍 Santo André - SP<br>
+📞 (11) 92091-9941<br>
+© 2026 Açaí do Gustavo - Todos os direitos reservados
+</footer>
+
+<script>
+const numeroWhatsApp="5511920919941";
+const taxaEntrega=5;
+
+function atualizarLimites(){
+let tamanho=document.getElementById("tamanho");
+let option=tamanho.selectedOptions[0];
+let frutasLim=option.dataset.frutas;
+let compLim=option.dataset.comp;
+document.getElementById("limiteInfo").innerText=`Você pode escolher até ${frutasLim} frutas e ${compLim} complementos.`;
+}
+
+function limitarSelecao(select,limite){
+if(select.selectedOptions.length>limite){
+alert("Limite máximo atingido!");
+select.selectedOptions[select.selectedOptions.length-1].selected=false;
+}
+}
+
+function atualizarTotal(){
+let tamanho=document.getElementById("tamanho").selectedOptions[0];
+let preco=parseFloat(tamanho.dataset.preco);
+let frutasLim=tamanho.dataset.frutas;
+let compLim=tamanho.dataset.comp;
+
+limitarSelecao(document.getElementById("frutas"),frutasLim);
+limitarSelecao(document.getElementById("complementos"),compLim);
+
+let extras=0;
+for(let opt of document.getElementById("complementos").selectedOptions){
+if(opt.dataset.extra){extras+=parseFloat(opt.dataset.extra)}
+}
+
+if(document.getElementById("tipoEntrega").value=="Entrega"){preco+=taxaEntrega}
+
+let cupom=document.getElementById("cupom").value.toUpperCase();
+if(cupom=="ACAI10"){preco*=0.9}
+
+preco+=extras;
+document.getElementById("totalBox").innerText="Total: R$"+preco.toFixed(2);
+}
+
+function finalizarPedido(){
+let nome=document.getElementById("nome").value;
+let endereco=document.getElementById("endereco").value;
+let tamanho=document.getElementById("tamanho").selectedOptions[0].text;
+let frutas=[...document.getElementById("frutas").selectedOptions].map(o=>o.value).join(", ");
+let comp=[...document.getElementById("complementos").selectedOptions].map(o=>o.value).join(", ");
+let entrega=document.getElementById("tipoEntrega").value;
+let total=document.getElementById("totalBox").innerText;
+
+let msg=`🍇 *NOVO PEDIDO* %0A%0A👤 Nome: ${nome}%0A📍 Endereço: ${endereco}%0A🥤 ${tamanho}%0A🍓 Frutas: ${frutas}%0A🍫 Complementos: ${comp}%0A🚚 ${entrega}%0A💰 ${total}%0A%0A💳 Pagamento via Pix`;
+window.open(`https://wa.me/${numeroWhatsApp}?text=${msg}`,"_blank");
+}
+
+document.querySelectorAll("select,input").forEach(el=>el.addEventListener("change",atualizarTotal));
+document.getElementById("cupom").addEventListener("input",atualizarTotal);
+
+atualizarLimites();
+atualizarTotal();
+</script>
+
+</body>
+</html>
